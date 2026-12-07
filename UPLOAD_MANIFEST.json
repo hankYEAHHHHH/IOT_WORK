@@ -1,0 +1,153 @@
+{
+  "description": "Private ESP32 socket v6; recover poll EIO by rebuilding only the HTTP listener; all v5 features and supplied config preserved.",
+  "compiler": "MicroPython v1.29.0 on 2026-08-29; mpy-cross emitting mpy v6.3",
+  "compiled_modules": 23,
+  "root_source_syntax_checks": 4,
+  "application_path": "/runtime",
+  "files": {
+    "boot.py": {
+      "size": 249,
+      "sha256": "b800595e3e19b529b768fa543c9bcf5e80282886d830101f93ffe24dcc18dbf8"
+    },
+    "main.py": {
+      "size": 575,
+      "sha256": "8547a2fbb11e3fca786d47047d39050c94c6e56e16ddabd0a19b93b90ac49235"
+    },
+    "startup.py": {
+      "size": 2030,
+      "sha256": "11f884ed28651f5ab77dc337b0365d13990315912fc55d0a2a9c312a90086fff"
+    },
+    "runtime/app.mpy": {
+      "size": 3463,
+      "sha256": "2f45ae7496c26a6e9dc6d7be9c8a3b0abceb95b4f2e182e6f767c802010c0771"
+    },
+    "config.py": {
+      "size": 3927,
+      "sha256": "6ff9c4a3d49bde5ab7ded83c4b8e9c3e131700f0df5826980ad6682c5485172d"
+    },
+    "runtime/tasks.mpy": {
+      "size": 6522,
+      "sha256": "8afd505e45b2bd273fd906941c7431edfeb5330d9b5b430c02acf553b4d1ad9c"
+    },
+    "runtime/web_server.mpy": {
+      "size": 4829,
+      "sha256": "eb60a576c57e891b9f164b16bb771a6f8d9eb2b33d0ce71bf11860592276ec68"
+    },
+    "index.html": {
+      "size": 33624,
+      "sha256": "2d63959068d5ba6eb6c41c105830521d1d1793442a903066b9e442ca982d9778"
+    },
+    "runtime/communication/__init__.mpy": {
+      "size": 40,
+      "sha256": "c7cd8652378005e4c2dd4b1c6dab22327bbb4e52aaaab586bb54bc08cadfc44e"
+    },
+    "runtime/communication/wifi.mpy": {
+      "size": 1947,
+      "sha256": "7e59de5a2dcbca0811ee6623b61a4cd261fa236c800568957222b45e4daadd24"
+    },
+    "runtime/communication/mqtt_client.mpy": {
+      "size": 2943,
+      "sha256": "448e16485a0d0ac5ffc71fa750d500000b0a27851b6d14a82f00875aa850633e"
+    },
+    "runtime/hardware/__init__.mpy": {
+      "size": 35,
+      "sha256": "96a00e63f3894d6fed87b2b67c5712efb34588741474c8d33c82daa2b3c4e0fd"
+    },
+    "runtime/hardware/button.mpy": {
+      "size": 856,
+      "sha256": "37560acd38d97fdccae9c30aed711dda3d9300653bd0ff79cc0f92a7595d88ff"
+    },
+    "runtime/hardware/display.mpy": {
+      "size": 924,
+      "sha256": "925fee8f2788f391de7360780b8544402bde0297bda34778b4f00db16c2107a1"
+    },
+    "runtime/hardware/led.mpy": {
+      "size": 342,
+      "sha256": "df399c7aacc7c370530788f846f6f310820dcf7523e7e95a7a6dfac9bb582b85"
+    },
+    "runtime/hardware/motion.mpy": {
+      "size": 357,
+      "sha256": "04240b9477de2950df35338cdecaa0a87e4f7a195f6eea4877602386166495bd"
+    },
+    "runtime/hardware/rfid.mpy": {
+      "size": 630,
+      "sha256": "c441833f75dcd0cb3305e0a51e4e8a8a94fb165de5520d1771fb1966ca487265"
+    },
+    "runtime/hardware/sensors.mpy": {
+      "size": 1297,
+      "sha256": "ea17563d0dbdeef624c2545fa2dadec6b703b3d4fce3ff687bb106ad10bb5b2d"
+    },
+    "runtime/hardware/speaker.mpy": {
+      "size": 649,
+      "sha256": "7f3d08cced274bd878555318e5083657f998642f089102b2f81092bb94e99011"
+    },
+    "runtime/services/__init__.mpy": {
+      "size": 35,
+      "sha256": "fe18f1acae79b8c2fcda38016c418e3768d1a185c20e7d69bc30d97bca4c1af9"
+    },
+    "runtime/services/command_service.mpy": {
+      "size": 420,
+      "sha256": "6d7584171dccd60eb84daf10084295ed664708be43585c239ad62bcb494b3ae3"
+    },
+    "runtime/services/led_controller.mpy": {
+      "size": 4075,
+      "sha256": "91449ac8fe61576f20d3bc9930bfe30fcd639ef5b64f97bd2db5aed1e0ab5da6"
+    },
+    "runtime/services/sensor_snapshot.mpy": {
+      "size": 1446,
+      "sha256": "179dc877e3c37849138d33dda167ed30784cac3f6a2867d9a8465ea5c13bee9b"
+    },
+    "runtime/lib/socket_http.mpy": {
+      "size": 7415,
+      "sha256": "5d06ed5d4a20099380ebb86d4943f2d61bc408106dd55b2b6bb43e0e3104ec31"
+    },
+    "runtime/lib/mqtt_as.mpy": {
+      "size": 9831,
+      "sha256": "3bbc5778b650ab3ce7cae850f251cba0f0de38a36f03f7a1fa7bec4e4fa561eb"
+    },
+    "runtime/lib/mfrc522_async.mpy": {
+      "size": 2285,
+      "sha256": "e11828992d07f0748f820f7bfdbe294e147b13c5e5c298a8c1a2c35ec82caa6b"
+    },
+    "runtime/lib/ssd1306.mpy": {
+      "size": 1928,
+      "sha256": "40b22bac2dd1634463b3d3bf7e1593b7aae2ad2707b4985d11fe1907c9f0413b"
+    },
+    "runtime/lib/bitmap_font_tool.mpy": {
+      "size": 871,
+      "sha256": "be5d1b020577fcf1343060aec181d00aacb133947a3adaf813cfae664df97fcf"
+    },
+    "lib/fonts/fusion_bdf.12": {
+      "size": 595404,
+      "sha256": "8716223c501ad270542f508518c3b23ce6f8e2f809a288c8eac3535a5ee73a00"
+    },
+    "assets/uplot/1.6.32/uPlot.iife.min.js": {
+      "size": 51081,
+      "sha256": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f"
+    },
+    "assets/uplot/1.6.32/uPlot.min.css": {
+      "size": 1857,
+      "sha256": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04"
+    },
+    "assets/uplot/1.6.32/LICENSE": {
+      "size": 1078,
+      "sha256": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd"
+    },
+    "UPLOAD_README.md": {
+      "size": 11822,
+      "sha256": "ab80be19947e833a72574225c4fff5bc5975ed149d5e9ecc0b6d83063121d347"
+    },
+    "MOTION_UPDATE.md": {
+      "size": 3673,
+      "sha256": "910e7688854958400d682f8992694fb88f8338085df146122018305e692641bb"
+    },
+    "GREEN_BLINK_UPDATE.md": {
+      "size": 3681,
+      "sha256": "b0b15645b6d6057949556ec270fe2c23c22f1c4f12d88838d62f2b2c4d858101"
+    },
+    "HTTP_EIO_UPDATE.md": {
+      "size": 4289,
+      "sha256": "a8f6326aec79cc29b6e2d46a0fd870260b15d90448654e3762d4bdfb6e5e4ab3"
+    }
+  }
+}

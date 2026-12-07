@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LD2410B 人體存在雷達</title>
+<style>
+:root{--bg:#0f1419;--panel:#182029;--line:#2a3542;--txt:#e6edf3;--mut:#8b98a5;
+--green:#3ddc5a;--blue:#3b82f6;--red:#ef4444;--purple:#a855f7;--amber:#f59e0b;--cyan:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;background:#26313d;color:var(--mut)}
+.pill.ok{background:#12351d;color:var(--green)} .pill.bad{background:#3a1717;color:#fca5a5}
+#fw{margin-left:auto;color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px}.right{order:-1}}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600;letter-spacing:.5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.row label{color:var(--txt)} .row small{color:var(--mut)}
+input[type=number],select{width:96px;background:#0d1217;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+button{background:#26313d;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:#4b5b6c} button:disabled{opacity:.5;cursor:wait}
+button.pri{background:#1d4ed8;border-color:#1d4ed8} button.warn{background:#7f1d1d;border-color:#7f1d1d}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#msg{min-height:20px;margin-top:10px;font-size:13px;color:var(--mut)} #msg.err{color:#fca5a5} #msg.ok{color:var(--green)}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.status{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#ball{width:76px;height:76px;border-radius:50%;background:var(--green);box-shadow:0 0 24px var(--green);transition:.2s;flex:none}
+#stTxt{font-size:18px;font-weight:600}
+@media(max-width:640px){#dist{font-size:36px}}
+#dist{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
+#dist span{font-size:18px;color:var(--mut);margin-left:6px;font-weight:400}
+.kv{display:grid;grid-template-columns:repeat(3,auto);gap:2px 16px;font-size:13px;color:var(--mut)}
+.kv b{color:var(--txt);font-variant-numeric:tabular-nums;font-weight:500}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.charts{grid-template-columns:1fr}}
+canvas{width:100%;display:block;border-radius:8px}
+.cv{height:220px} #xt{height:230px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.xthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.tw{overflow-x:auto}table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+td input[type=range]{width:100%;min-width:80px}
+td input[type=number]{width:62px}
+tr.off td{opacity:.38}
+.sens{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;color:var(--amber);margin-left:8px;display:none} .badge.on{display:inline}
+.all{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--mut)}
+.all input{width:62px}
+.full{grid-column:1/-1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 14px;background:#0d1217}
+.seg button.on{background:#1d4ed8;color:#fff}
+</style></head><body>
+<header>
+ <a id="homeLink" href="/" style="color:var(--mut);text-decoration:none;font-size:13px">← IoT 主頁</a>
+ <h1>LD2410B 人體存在雷達</h1>
+ <span id="conn" class="pill">連線中…</span>
+ <span id="srcp" class="pill">來源</span>
+ <span id="engp" class="pill">工程模式</span>
+ <span id="fw"></span>
+</header>
+<main>
+ <aside class="card">
+  <h2>參數設定</h2>
+  <div class="row"><label>資料來源<br><small>藍牙或 UART 串口</small></label>
+   <div class="seg" id="srcSeg"><button data-v="ble">藍牙</button><button data-v="uart">UART</button></div></div>
+  <hr style="margin:10px 0">
+  <div class="row"><label>運動門數量<br><small>最大運動距離門</small></label><select id="maxM"></select></div>
+  <div class="row"><label>靜止門數量<br><small>最大靜止距離門</small></label><select id="maxS"></select></div>
+  <div class="row"><label>無人持續時間<br><small>保持無人多久才判定無人（秒）</small></label><input id="noOne" type="number" min="0" max="65535"></div>
+  <div class="row"><label>X-T 圖顯示時長<br><small>距離統計時間（秒）</small></label><input id="xtWin" type="number" min="10" max="3600" value="120"></div>
+  <div class="btns">
+   <button id="bRead">讀取</button><button id="bSet" class="pri">設置</button><button id="bReset" class="warn">重置</button>
+  </div>
+  <div id="msg"></div>
+  <hr>
+  <div class="row"><label><input type="checkbox" id="eng" checked> 工程模式<br><small>關閉則沒有各距離門能量</small></label></div>
+  <div class="row"><label>距離解析度<br><small>每個距離門代表的距離</small></label>
+   <select id="res"><option value="0">0.75 m</option><option value="1">0.2 m</option></select></div>
+  <button id="bRes" style="width:100%">套用解析度（雷達會重啟）</button>
+  <hr>
+  <div class="row"><label>自動底噪檢測<br><small>開始後 10 秒內請離開範圍</small></label><input id="anSec" type="number" min="10" max="600" value="60"></div>
+  <button id="bAuto" style="width:100%">開始底噪檢測並自動設定靈敏度</button>
+  <div class="row"><small>韌體需 V2.44 以上</small><button id="bRestart">重啟雷達</button></div>
+ </aside>
+
+ <div class="right">
+  <div class="card">
+   <div class="status">
+    <div id="ball"></div>
+    <div><div id="stTxt">—</div>
+     <div class="kv">
+      <span>運動距離 <b id="md">-</b></span><span>運動能量 <b id="me">-</b></span><span>光敏 <b id="lt">-</b></span>
+      <span>靜止距離 <b id="sd">-</b></span><span>靜止能量 <b id="se">-</b></span><span>OUT <b id="out">-</b></span>
+     </div></div>
+    <div id="dist">-<span>公分</span></div>
+   </div>
+  </div>
+  <div class="charts">
+   <div class="card"><h2>運動目標</h2><canvas id="cM" class="cv"></canvas>
+    <div class="legend"><span><i style="background:var(--green)"></i>門檻（運動靈敏度）</span><span><i style="background:var(--blue)"></i>目前運動能量</span></div></div>
+   <div class="card"><h2>靜止目標</h2><canvas id="cS" class="cv"></canvas>
+    <div class="legend"><span><i style="background:var(--green)"></i>門檻（靜止靈敏度）</span><span><i style="background:var(--red)"></i>目前靜止能量</span></div></div>
+  </div>
+  <div class="card">
+   <div class="xthead"><h2 style="margin:0">探測距離 X-T 圖</h2>
+    <select id="xtSrc" style="width:auto"><option value="dd">探測距離</option><option value="md">運動目標距離</option><option value="sd">靜止目標距離</option></select></div>
+   <canvas id="xt"></canvas>
+   <div class="legend"><span><i style="background:#22d3ee"></i>距離</span><span><i style="background:rgb(150,60,100);height:10px"></i>有人</span><span><i style="background:#3ddc5a;width:2px;height:10px"></i>偵測到運動</span></div>
+  </div>
+ </div>
+
+ <div class="card full">
+  <h2 style="display:inline">距離門靈敏度</h2><span id="dirty" class="badge">● 有修改尚未設置</span>
+  <div class="tw"><table><thead><tr><th style="width:60px">距離門</th><th style="width:110px">距離範圍</th><th>運動靈敏度</th><th>靜止靈敏度</th></tr></thead>
+  <tbody id="tb"></tbody></table></div>
+  <div class="all">所有距離門：運動 <input id="allM" type="number" min="0" max="100" value="40">
+   靜止 <input id="allS" type="number" min="0" max="100" value="40">
+   <button id="bAll">套用到全部（再按「設置」寫入）</button>
+   <small>數值 0~100，越小越靈敏；設 100 等於不偵測該距離門。距離門 0、1 的靜止靈敏度不可設置。</small></div>
+ </div>
+</main>
+<script>
+const G=9,$=id=>document.getElementById(id);
+$('homeLink').href=location.protocol+'//'+location.hostname+'/';
+let src=null,cfg=null,res=0.75,busy=false,live=null,hist=[],prevSt=-1,lastOk=0,needRead=false;
+const ST={0:['無人','var(--green)'],1:['運動目標','var(--red)'],2:['靜止目標','var(--purple)'],3:['運動＋靜止目標','var(--red)'],
+ 4:['底噪檢測中…','var(--amber)'],5:['底噪檢測完成','var(--cyan)'],6:['底噪檢測失敗','#6b7280']};
+
+for(const id of ['maxM','maxS'])for(let n=2;n<=8;n++)$(id).add(new Option(n,n));
+try{const w=localStorage.getItem('xtWin');if(w)$('xtWin').value=w;const s=localStorage.getItem('xtSrc');if(s)$('xtSrc').value=s}catch(e){}
+
+// ---- 靈敏度表 ----
+let rows='';
+for(let g=0;g<G;g++){
+ const sOff=g<2?'disabled':'';
+ rows+=`<tr id="r${g}"><td>門 ${g}</td><td id="rg${g}"></td>
+ <td><div class="sens"><input type="range" min="0" max="100" id="mr${g}"><input type="number" min="0" max="100" id="m${g}"></div></td>
+ <td><div class="sens"><input type="range" min="0" max="100" id="sr${g}" ${sOff}><input type="number" min="0" max="100" id="s${g}" ${sOff}></div></td></tr>`;
+}
+$('tb').innerHTML=rows;
+for(let g=0;g<G;g++)for(const k of ['m','s']){
+ const r=$(k+'r'+g),n=$(k+g);
+ r.oninput=()=>{n.value=r.value;markDirty()};
+ n.oninput=()=>{r.value=n.value;markDirty()};
+}
+['maxM','maxS','noOne'].forEach(id=>$(id).oninput=markDirty);
+function markDirty(){$('dirty').classList.add('on');updRows();draw()}
+function setSens(k,g,v){$(k+g).value=v;$(k+'r'+g).value=v}
+function sens(k){const a=[];for(let g=0;g<G;g++)a.push(+$(k+g).value||0);return a}
+function updRows(){
+ const mM=+$('maxM').value,mS=+$('maxS').value;
+ for(let g=0;g<G;g++){
+  $('rg'+g).textContent=`${(g*res).toFixed(2)}–${((g+1)*res).toFixed(2)} m`;
+  $('r'+g).className=(g>Math.max(mM,mS))?'off':'';
+ }
+}
+function applyCfg(c){
+ if(c.maxM===undefined)return;
+ cfg=c;res=c.res==1?0.2:0.75;
+ $('maxM').value=c.maxM;$('maxS').value=c.maxS;$('noOne').value=c.noOne;
+ if(c.res>=0)$('res').value=c.res;
+ for(let g=0;g<G;g++){setSens('m',g,c.m[g]);setSens('s',g,c.s[g])}
+ $('eng').checked=!!c.eng;
+ $('fw').textContent=c.fw?('韌體 '+c.fw):'';
+ $('dirty').classList.remove('on');updRows();draw();
+}
+function setSrc(v){if(!v)return;src=v;document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('srcp').textContent='來源：'+(v==='ble'?'藍牙':'UART')}
+document.querySelectorAll('#srcSeg button').forEach(b=>b.onclick=()=>{
+ const v=b.dataset.v;if(v===src)return;hist=[];live=null;
+ api('/api/source',{v},'切換為'+(v==='ble'?'藍牙':'UART'));
+});
+function msg(t,cls){const m=$('msg');m.textContent=t;m.className=cls||''}
+
+async function api(path,body,label){
+ busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ msg((label||'處理中')+'…');
+ try{
+  const r=await fetch(path,body?{method:'POST',body:new URLSearchParams(body)}:{});
+  const j=await r.json();setSrc(j.src);applyCfg(j);if(j.reboot&&j.ok){needRead=Date.now();msg((label||'完成')+'：等待連線後自動讀取參數…','ok');return j}
+  j.ok?msg((label||'完成')+'：成功','ok'):msg('失敗：'+(j.err||'未知錯誤'),'err');
+  return j;
+ }catch(e){msg('與 ESP32 連線失敗','err')}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+$('bRead').onclick=()=>api('/api/config',null,'讀取參數');
+$('bSet').onclick=()=>{
+ const p={maxM:$('maxM').value,maxS:$('maxS').value,noOne:$('noOne').value};
+ const m=sens('m'),s=sens('s');
+ for(let g=0;g<G;g++){p['m'+g]=Math.min(100,Math.max(0,m[g]));p['s'+g]=Math.min(100,Math.max(0,s[g]))}
+ api('/api/config',p,'設置參數');
+};
+$('bReset').onclick=()=>{if(confirm('恢復雷達出廠設定並重啟？目前的靈敏度設定會被清除。'))api('/api/reset',{},'恢復出廠設定')};
+$('bRestart').onclick=()=>api('/api/restart',{},'重啟雷達');
+$('bRes').onclick=()=>{if(confirm('變更距離解析度後雷達會重啟，確定？'))api('/api/resolution',{v:$('res').value},'設定解析度')};
+$('eng').onchange=()=>api('/api/eng',{on:$('eng').checked?1:0},$('eng').checked?'開啟工程模式':'關閉工程模式');
+$('bAuto').onclick=()=>{if(confirm('開始底噪檢測：10 秒內請所有人離開雷達範圍，並在檢測期間保持無人。'))api('/api/autonoise',{sec:$('anSec').value},'啟動底噪檢測')};
+$('bAll').onclick=()=>{const m=+$('allM').value,s=+$('allS').value;for(let g=0;g<G;g++){setSens('m',g,m);if(g>=2)setSens('s',g,s)}markDirty()};
+$('xtWin').oninput=()=>{try{localStorage.setItem('xtWin',$('xtWin').value)}catch(e){}draw()};
+$('xtSrc').onchange=()=>{try{localStorage.setItem('xtSrc',$('xtSrc').value)}catch(e){}draw()};
+
+// ---- 即時數據 ----
+async function poll(){
+ if(!busy){
+  try{const r=await fetch('/api/data',{cache:'no-store'});live=await r.json();onLive()}
+  catch(e){live=null;setConn(false,'ESP32 無回應')}
+ }
+ setTimeout(poll,1000);
+}
+function setConn(ok,t){const c=$('conn');c.textContent=t;c.className='pill '+(ok?'ok':'bad')}
+function onLive(){
+ const d=live,now=Date.now();
+ if(d.src&&d.src!==src)setSrc(d.src);
+ if(d.age<0||d.age>1500){setConn(false,d.link||'收不到雷達資料（檢查接線）')}else setConn(true,d.link||'雷達連線中');
+ const e=$('engp');e.className='pill '+(d.eng?'ok':'');e.textContent=d.eng?'工程模式 ON':'工程模式 OFF';
+ const [t,col]=ST[d.st]||['狀態 '+d.st,'#6b7280'];
+ $('stTxt').textContent=t;const b=$('ball');b.style.background=col;b.style.boxShadow='0 0 24px '+col;
+ $('dist').firstChild.nodeValue=d.dd;
+ $('md').textContent=d.md+' cm';$('me').textContent=d.me;$('sd').textContent=d.sd+' cm';$('se').textContent=d.se;
+ $('lt').textContent=d.lt<0?'-':d.lt;$('out').textContent=d.out<0?'-':(d.out?'有人':'無人');
+ if(needRead&&Date.now()-needRead>2000&&d.ready!==0&&d.age>=0&&d.age<1500){needRead=false;setTimeout(()=>api('/api/config',null,'重新讀取參數'),300)}
+ if(prevSt===4&&d.st===5)api('/api/config',null,'底噪檢測完成，讀回新靈敏度');
+ prevSt=d.st;
+ hist.push({t:now,st:d.st,dd:d.dd,md:d.md,sd:d.sd});
+ const keep=Math.max(10,+$('xtWin').value||120)*1000+2000;
+ while(hist.length&&now-hist[0].t>keep)hist.shift();
+ draw();
+}
+
+// ---- 繪圖 ----
+function prep(c){
+ const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return [x,w,h];
+}
+function gateChart(c,thr,val,col,maxG,noThrBelow){
+ const [x,w,h]=prep(c),L=34,R=10,T=10,B=24,pw=w-L-R,ph=h-T-B;
+ x.fillStyle='#000';x.fillRect(0,0,w,h);
+ const X=g=>L+pw*g/8,Y=v=>T+ph*(1-v/100);
+ if(maxG<8){x.fillStyle='rgba(120,120,120,.22)';x.fillRect(X(maxG+.5),T,X(8)-X(maxG+.5)+R,ph)}
+ x.font='11px system-ui';x.fillStyle='#8b98a5';x.strokeStyle='#1f2a35';x.lineWidth=1;
+ for(const v of [0,25,50,75,100]){x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.textAlign='right';x.fillText(v,L-6,Y(v)+4)}
+ x.textAlign='center';for(let g=0;g<=8;g++)x.fillText(g,X(g),h-7);
+ const line=(arr,color,from)=>{x.strokeStyle=color;x.lineWidth=3;x.lineJoin='round';x.beginPath();
+  for(let g=from;g<G;g++){const p=[X(g),Y(Math.min(100,arr[g]))];g===from?x.moveTo(...p):x.lineTo(...p)}x.stroke();
+  x.fillStyle=color;for(let g=from;g<G;g++){x.beginPath();x.arc(X(g),Y(Math.min(100,arr[g])),3,0,7);x.fill()}};
+ line(thr,'#3ddc5a',noThrBelow);
+ if(val)line(val,col,0);
+ else{x.fillStyle='#8b98a5';x.textAlign='center';x.fillText('需開啟工程模式才有各距離門能量',L+pw/2,T+ph/2)}
+}
+function xtChart(){
+ const c=$('xt'),[x,w,h]=prep(c),L=46,R=12,T=12,B=26,pw=w-L-R,ph=h-T-B;
+ x.fillStyle='#5b6b80';x.fillRect(0,0,w,h);x.fillStyle='#46566b';x.fillRect(L,T,pw,ph);
+ const win=Math.max(10,+$('xtWin').value||120),now=Date.now();
+ const gm=Math.max(+$('maxM').value||8,+$('maxS').value||8);
+ const ymax=Math.max(res*(gm+1),0.5);
+ const X=t=>L+pw*(1-(now-t)/(win*1000)),Y=m=>T+ph*(1-Math.min(m,ymax)/ymax);
+ x.font='11px system-ui';x.fillStyle='#e6edf3';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
+ for(let i=0;i<=4;i++){const m=ymax*i/4;x.beginPath();x.moveTo(L,Y(m));x.lineTo(w-R,Y(m));x.stroke();x.textAlign='right';x.fillText(m.toFixed(2),L-6,Y(m)+4)}
+ x.textAlign='center';
+ for(let i=0;i<=4;i++){const s=win*(1-i/4);x.fillText(i===4?'現在':('-'+Math.round(s)+'s'),L+pw*i/4,h-8)}
+ x.textAlign='left';x.fillText('(m)',4,h-8);
+ const k=$('xtSrc').value;
+ x.save();x.beginPath();x.rect(L,T,pw,ph);x.clip();
+ // 背景依狀態上色：有人=紫紅底，運動=綠色直線（同上位機）
+ for(let i=0;i<hist.length-1;i++){const p=hist[i],a=X(p.t),b=X(hist[i+1].t);
+  if(p.st>=1&&p.st<=3){x.fillStyle='rgba(150,60,100,.75)';x.fillRect(a,T,b-a+0.5,ph)}}
+ x.strokeStyle='rgba(61,220,90,.55)';x.lineWidth=1;
+ for(const p of hist)if(p.st===1||p.st===3){const a=Math.round(X(p.t))+.5;x.beginPath();x.moveTo(a,T);x.lineTo(a,T+ph);x.stroke()}
+ x.strokeStyle='#22d3ee';x.lineWidth=2;x.beginPath();let first=true;
+ for(const p of hist){const px=X(p.t),py=Y(p[k]/100);first?x.moveTo(px,py):x.lineTo(px,py);first=false}
+ x.stroke();x.restore();
+}
+function draw(){
+ const mM=+$('maxM').value||8,mS=+$('maxS').value||8,eng=live&&live.eng;
+ gateChart($('cM'),sens('m'),eng?live.mg:null,'#3b82f6',mM,0);
+ gateChart($('cS'),sens('s'),eng?live.sg:null,'#ef4444',mS,2);
+ xtChart();
+}
+addEventListener('resize',draw);
+updRows();draw();
+api('/api/config',null,'讀取參數').then(poll);
+</script></body></html>
